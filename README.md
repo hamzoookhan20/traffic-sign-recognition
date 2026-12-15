@@ -69,6 +69,17 @@ Designed for low-latency embedded inference while preserving a **$4 \times 4$** 
 * **Silent Overconfidence:** Under severe distribution shift (especially Level-4 Motion Blur at ~67%–71% wrong-prediction confidence), raw softmax probabilities remain poorly calibrated, motivating post-hoc temperature scaling.
 * **Spatial Attribution Resolution:** Stopping at $16\times$ downsampling preserves a $4 \times 4$ grid (16 cells of $16 \times 16$ px) in `Baseline CNN` that tightly isolates inner sign symbols, whereas $32\times$ downsampling in `ResNet50V2` and `EfficientNet-B0` collapses feature maps to a coarse $2 \times 2$ grid.
 
+### 🔮 Future Work
+
+While our benchmark demonstrates strong clean accuracy (~98%) and sub-2 ms single-frame latency with our custom `Baseline CNN`, several extensions can further improve real-world autonomous driving safety:
+
+* **End-to-End Traffic Sign Detection & Classification:** Pair a real-time object detector (such as **YOLO**) with our classifier to detect, crop, and classify multiple road signs simultaneously from full-frame dashcam video rather than pre-cropped $64 \times 64$ images.
+* **Real-World Multi-Weather Dashcam Benchmarks (CURE-TSR):** Extend evaluation from synthetic single-frame corruptions to natural multi-weather driving videos (e.g., **CURE-TSR**) and add temporal frame-to-frame smoothing across consecutive video frames to stabilize predictions during transient glare, rain, or blur.
+* **Corruption-Aware Training & Rare-Class Balancing:** Train with **AugMix**, synthetic Gaussian noise, motion blur, and **Random Erasing / Cutout** alongside class-balanced sampling to close the 40–52 percentage-point accuracy drop under Level-4 severe weather and improve `Baseline CNN` Rare-5 recall (`88.11%`).
+* **Confidence Calibration & Safe Fallback Thresholds:** Apply post-hoc **Temperature Scaling** on validation logits and enforce softmax confidence thresholds so vehicles reject overconfident wrong guesses (currently averaging `47.2%–53.2%` overall and up to `~71%` under severe motion blur) and safely alert the driver.
+* **Higher-Resolution Attribution & Embedded Quantization:** Test $96 \times 96$ and $128 \times 128$ input resolutions so $32\times$-downsampling backbones (`ResNet50V2` and `EfficientNet-B0`) retain finer spatial grids than $2 \times 2$ for Grad-CAM explainability, and export **FP16 / INT8 TensorRT** engines for edge automotive hardware.
+
+
 ---
 
 ## 📂 Notebook Pipeline Structure
@@ -84,14 +95,3 @@ Copy of TrafficSignRecognition_date_12/13/2026.ipynb
                                 Grad-CAM overlays (Figs. 4–9), metrics_summary.json & results_package.zip
 
 
-
-
-## 🔮 Future Work
-
-While our benchmark demonstrates strong clean accuracy (~98%) and sub-2 ms single-frame latency with our custom `Baseline CNN`, several extensions can further improve real-world autonomous driving safety:
-
-* **End-to-End Traffic Sign Detection & Classification:** Pair a real-time object detector (such as **YOLO**) with our classifier to detect, crop, and classify multiple road signs simultaneously from full-frame dashcam video rather than pre-cropped $64 \times 64$ images.
-* **Real-World Multi-Weather Dashcam Benchmarks (CURE-TSR):** Extend evaluation from synthetic single-frame corruptions to natural multi-weather driving videos (e.g., **CURE-TSR**) and add temporal frame-to-frame smoothing across consecutive video frames to stabilize predictions during transient glare, rain, or blur.
-* **Corruption-Aware Training & Rare-Class Balancing:** Train with **AugMix**, synthetic Gaussian noise, motion blur, and **Random Erasing / Cutout** alongside class-balanced sampling to close the 40–52 percentage-point accuracy drop under Level-4 severe weather and improve `Baseline CNN` Rare-5 recall (`88.11%`).
-* **Confidence Calibration & Safe Fallback Thresholds:** Apply post-hoc **Temperature Scaling** on validation logits and enforce softmax confidence thresholds so vehicles reject overconfident wrong guesses (currently averaging `47.2%–53.2%` overall and up to `~71%` under severe motion blur) and safely alert the driver.
-* **Higher-Resolution Attribution & Embedded Quantization:** Test $96 \times 96$ and $128 \times 128$ input resolutions so $32\times$-downsampling backbones (`ResNet50V2` and `EfficientNet-B0`) retain finer spatial grids than $2 \times 2$ for Grad-CAM explainability, and export **FP16 / INT8 TensorRT** engines for edge automotive hardware.
